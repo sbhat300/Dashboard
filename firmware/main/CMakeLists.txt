@@ -1,4 +1,4 @@
 idf_component_register(
     SRCS "main.cpp"
-    PRIV_REQUIRES status_led board
+    PRIV_REQUIRES status_led board storage net
 )

@@ -1,6 +1,7 @@
 #include "status_led.h"
 #include "led_strip.h"
 #include "esp_log.h"
+#include "esp_check.h"
 
 const char* TAG = "status_led";
 static led_strip_handle_t s_strip = NULL;
@@ -22,8 +23,7 @@ esp_err_t status_led_init(int gpio)
     esp_err_t err = led_strip_new_rmt_device(&strip_cfg, &rmt_cfg, &s_strip);
     if(err != ESP_OK) 
     {
-        ESP_LOGE(TAG, "init failed: %s", esp_err_to_name(err));
-        return err;
+        ESP_RETURN_ON_ERROR(led_strip_new_rmt_device(&strip_cfg, &rmt_cfg, &s_strip), TAG, "init failed");
     }
 
     ESP_LOGI(TAG, "ready on GPIO %d", gpio);

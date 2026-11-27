@@ -3,20 +3,22 @@
 #include "esp_log.h"
 #include "status_led.h"
 #include "board.h"
+#include "storage.h"
+#include "net.h"
+#include "wifi_secrets.h"
 
 static const char *TAG = "main";
 
 extern "C" void app_main(void) 
 {
     ESP_ERROR_CHECK(status_led_init(48));
+    status_led_set(0, 0, 8); //Setting up
 
     board_log_info();
+    ESP_ERROR_CHECK(storage_init());
 
-    const uint8_t colors[3][3] = {{16, 0, 0},{0, 16, 0},{0, 0, 16}};
-
-    for(int i = 0;; i = (i + 1) % 3) 
-    {
-        status_led_set(colors[i][0], colors[i][1], colors[i][2]);
-        vTaskDelay(pdMS_TO_TICKS(500));
-    }
+    ESP_ERROR_CHECK(net_init(WIFI_SSID, WIFI_PASS));
+    if (net_wait_connected(15000)) ESP_LOGI(TAG, "online");
+    else ESP_LOGW(TAG, "no WiFi yet, continuing but retrying");
+    status_led_set(0, 8, 0); //Set up
 }

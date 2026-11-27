@@ -16,7 +16,8 @@ static const char* TAG = "board";
 
 static const char *reset_reason_str(esp_reset_reason_t r) 
 {
-    switch(r) {
+    switch(r) 
+    {
         case ESP_RST_UNKNOWN: return "unknown";
         case ESP_RST_POWERON: return "power on";
         case ESP_RST_EXT: return "external pin";
