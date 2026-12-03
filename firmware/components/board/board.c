@@ -12,7 +12,7 @@
 #include "esp_mac.h"
 #include "esp_ota_ops.h"
 
-static const char* TAG = "board";
+static const char *TAG = "board";
 
 static const char *reset_reason_str(esp_reset_reason_t r) 
 {

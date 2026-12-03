@@ -6,6 +6,7 @@
 #include "storage.h"
 #include "net.h"
 #include "secrets.h"
+#include "timesync.h"
 
 #if __has_include("wifi_secrets.h")
 #include "wifi_secrets.h"
@@ -13,8 +14,9 @@
 #endif
 
 static const char *TAG = "main";
+constexpr const char *DEFAULT_TZ = "EST5EDT,M3.2.0,M11.1.0"; //TODO: Move this to a settings component
 
-static void seed_dev_secrets(void) 
+static void seed_dev_secrets(void) //TODO: Move this to a setup thing
 {
 #ifdef HAVE_WIFI_SEED
     if(!secrets_exists(SECRET_WIFI_SSID)) 
@@ -38,16 +40,21 @@ extern "C" void app_main(void)
 
     char ssid[33];
     char pass[65];
-    bool wifi_success = false;
+    bool setup_success = false;
 
     if(secrets_get(SECRET_WIFI_SSID, ssid, sizeof ssid) == ESP_OK &&
         secrets_get(SECRET_WIFI_PASS, pass, sizeof pass) == ESP_OK) 
     {
         ESP_ERROR_CHECK(net_init(ssid, pass));
+        ESP_ERROR_CHECK(timesync_init(DEFAULT_TZ));
         if (net_wait_connected(15000)) 
         {
-            wifi_success = true;
             ESP_LOGI(TAG, "online");
+            if(!timesync_wait(10000)) 
+            {
+                setup_success = true;
+                ESP_LOGW(TAG, "time not synced yet, still trying");
+            }
         }
         else ESP_LOGW(TAG, "no WiFi yet, continuing but retrying");
     }
@@ -55,6 +62,6 @@ extern "C" void app_main(void)
     {
         ESP_LOGW(TAG, "no WiFi credentials stored"); 
     }
-    if(!wifi_success) status_led_set(8, 4, 0); //Set up no wifi
+    if(!setup_success) status_led_set(8, 4, 0); //Set up no wifi
     else status_led_set(0, 8, 0); //Set up
 }

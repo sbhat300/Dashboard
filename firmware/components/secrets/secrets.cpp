@@ -57,7 +57,7 @@ esp_err_t secrets_get(const char *key, char *out, size_t out_len)
     return err;
 }
 
-bool secrets_exists(const char* key)
+bool secrets_exists(const char *key)
 {
     NvsHandle h(NVS_READONLY);
     if(h.err() != ESP_OK) return false;
@@ -65,7 +65,7 @@ bool secrets_exists(const char* key)
     return nvs_get_str(h.get(), key, nullptr, &len) == ESP_OK;
 }
 
-esp_err_t secrets_set(const char* key, const char* value)
+esp_err_t secrets_set(const char *key, const char *value)
 {
     NvsHandle h(NVS_READWRITE);
     ESP_RETURN_ON_ERROR(h.err(), TAG, "open");
@@ -75,7 +75,7 @@ esp_err_t secrets_set(const char* key, const char* value)
     return ESP_OK;
 }
 
-esp_err_t secrets_erase(const char* key)
+esp_err_t secrets_erase(const char *key)
 {
     NvsHandle h(NVS_READWRITE);
     ESP_RETURN_ON_ERROR(h.err(), TAG, "open");
